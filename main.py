@@ -34,6 +34,12 @@ confession is specific and lands in one read: the destructive cron
 simply has not happened yet on the one machine where everything is
 green, so the author can honestly say it works there while production
 is already empty.
+
+Revision note: entry text unchanged; ``check()`` now also rejects a
+line with no sentence-ending punctuation, so the excuse always reads
+as a finished confession rather than a fragment cut off mid-thought,
+and rejects a semicolon-free run-on longer than 180 characters,
+which would be hard to land in one read.
 """
 
 import os
@@ -71,6 +77,10 @@ def check(text: str) -> str:
         raise ValueError("entry must start with 'it works on my machine'")
     if any(f" {mark}" in text for mark in ".,!?;:"):
         raise ValueError("entry must not have a space before punctuation")
+    if text[-1] not in ".!?":
+        raise ValueError("entry must end with sentence punctuation")
+    if len(text) > 180 and ";" not in text:
+        raise ValueError("a line over 180 characters needs a semicolon break")
     return text
 
 
